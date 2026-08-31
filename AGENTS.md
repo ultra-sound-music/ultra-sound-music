@@ -1,33 +1,21 @@
+> [!NOTE] > **Agent working memory:** Read [`.agents/README.md`](.agents/README.md) before
+> non-trivial work and keep it current as the work changes. It holds private working
+> state; it does not replace the project's designated shared sources of truth.
+>
+> <p align="right">v2</p>
+
 # AGENTS.md — Ultra Sound Music
 
-Canonical instructions for agents working in this repo. Keep this file stable and concise; put live
-status, unresolved product details, and working notes in `.agents/`.
-
-## Start Here
-
-1. Read this file.
-2. Read `.agents/current_status.md` for the latest state, open questions, and next task.
-3. Read the relevant files in `.agents/plans/` and `.agents/spec/` before changing behavior.
-
-Do not depend on tool-specific memory. If a fact should survive across sessions, write it to
-`AGENTS.md` if stable, or `.agents/` if it is project state/spec/planning.
+Canonical instructions for agents working in this repo. Keep this file stable and concise.
 
 ## Project
 
-Ultra Sound Music is a Solana dApp for NFT musicians, starting with the Jam Bots drop. The intended
-launch loop is: bots exist -> friends bid -> winners own -> owners play sounds / see stats / form
-bands.
+Ultra Sound Music is a Solana dApp for NFT musicians, starting with the Jam Bots drop. The intended launch loop is: bots exist -> friends bid -> winners own -> owners play sounds / see stats / form bands.
 
-The frontend is mostly reusable. The old on-chain layer targets deprecated Metaplex v1 programs and
-must be replaced rather than revived. Product specifics, trait taxonomy, drop mechanics, and open
-questions live in `.agents/spec/` and `.agents/current_status.md`.
+The frontend is mostly reusable. The old on-chain layer targets deprecated Metaplex v1 programs and must be replaced rather than revived.
 
 ## Working Rules
 
-- Keep `.agents/current_status.md` current after meaningful progress.
-- Write durable discoveries to one focused file in `.agents/spec/`.
-- Use `.agents/plans/` for roadmaps and implementation plans.
-- Keep committed files (`AGENTS.md`, `CLAUDE.md`, `README.md`) for stable instructions only.
 - **Pre-production — no back-compat burden.** Nothing is deployed yet (no mainnet; the auction
   program isn't on devnet either), so refactor freely: no compatibility shims, deprecation cycles,
   or data migrations — make the clean change directly. Preserving the `USMAuctionData` shape is an
@@ -43,7 +31,7 @@ questions live in `.agents/spec/` and `.agents/current_status.md`.
 - `apps/spikes` — standalone, dependency-free Node proof-of-concept mini-projects (each has its own
   `package.json`; not Nx-registered projects). `apps/spikes/sound-jam` is the completed sound-level
   jam transport proof; `apps/spikes/band-jam` is the active artist-aware iteration (trait-driven
-  resolver). See `.agents/plans/04-product-validation.md` Workstream A.
+  resolver).
 - `libs/sol-client` — on-chain client layer. The Core/custom-auction adapter
   (`Auction/auctionAdapter.ts`, exporting `getAuction`) is the live read path. The old
   Metaplex-v1 `Auction/getAuction.ts` file is now only a compatibility re-export for shared types.
@@ -81,6 +69,12 @@ PATH="$SOLANA_4:$HOME/.avm/bin:$HOME/.cargo/bin:$PATH" anchor build   # or: anch
 - `cargo check` (host cargo) type-checks the program quickly without the SBF toolchain.
 - Regenerate the IDL with `anchor idl build -o <file>` (host cargo works), then keep the committed
   copies in `libs/sol-client/src/Auction/` (`usm_auction_idl.json`, `usm_auction_types.ts`) in sync.
+- Fallback if `anchor build`/`anchor test` still hit the `edition2024` error even with the pinned
+  PATH above: `blake3` is pinned to `1.6.1` in `Cargo.lock` (newer blake3 pulls in an
+  edition2024 `crypto-common`) — build directly with
+  `cargo +1.89.0-sbpf-solana-v1.53 build --release --target sbpf-solana-solana` from
+  `programs/usm-auction/`, then copy `target/sbpf-solana-solana/release/usm_auction.so` to
+  `target/deploy/usm_auction.so`.
 
 ## Hard Constraints
 

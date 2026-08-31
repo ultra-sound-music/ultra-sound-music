@@ -1,10 +1,5 @@
 # UltraSoundMusic
 
-> **Working on this project (human or AI agent)? Start with [`AGENTS.md`](./AGENTS.md)** — the canonical
-> guide to the project's goal, current state, decisions, architecture, and conventions.
-
-This project was generated using [Nx](https://nx.dev).
-
 ## Running the web application
 
 ### Basic setup
